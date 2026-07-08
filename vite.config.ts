@@ -14,9 +14,9 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      // Запросы фронта на /api/* проксируются на ПМВ «Саботаж» (обход CORS в dev)
+      // Запросы фронта на /api/* проксируются на стенд «Саботаж» (обход CORS в dev)
       '/api': {
-        target: 'https://192.168.65.117:5522',
+        target: 'http://192.168.0.107:5522',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
