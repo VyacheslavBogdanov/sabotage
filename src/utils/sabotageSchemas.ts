@@ -64,7 +64,10 @@ export const communicationLogDirectionSchema = z.enum(['request', 'response', 'e
 export const sabotageFrameSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  relativePath: z.string().min(1),
   previewUrl: z.string().min(1),
+  base64: z.string().min(1),
+  size: z.number().int().nonnegative(),
   status: sabotageFrameStatusSchema,
   requestId: z.string().uuid().optional(),
 })
