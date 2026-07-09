@@ -2,7 +2,7 @@
 import HelloWorld from './components/HelloWorld.vue'
 import TheWelcome from './components/TheWelcome.vue'
 
-// Через dev-прокси Vite (см. vite.config.ts): /api → http://192.168.65.197:5522
+// Через Nuxt/Vite dev-proxy (см. nuxt.config.ts): /api/* -> http://192.168.0.107:5522/*
 const PREDICT_URL = '/api/predict'
 
 // 1x1 px JPEG в base64 — заглушка вместо реального кадра

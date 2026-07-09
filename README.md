@@ -1,6 +1,6 @@
 # sabotage
 
-This template should help get you started developing with Vue 3 in Vite.
+Nuxt 3 application for the Sabotage frontend.
 
 ## Recommended IDE Setup
 
@@ -15,13 +15,13 @@ This template should help get you started developing with Vue 3 in Vite.
   - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
   - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
 
-## Type Support for `.vue` Imports in TS
+## Type Support
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+Nuxt generates project types in `.nuxt/`. Run `npm install` or `npm run postinstall` before opening the project in an editor so TypeScript can resolve Nuxt aliases and auto-imports.
 
 ## Customize configuration
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+See [Nuxt Configuration Reference](https://nuxt.com/docs/3.x/api/nuxt-config).
 
 ## Project Setup
 
@@ -35,8 +35,16 @@ npm install
 npm run dev
 ```
 
+The `/api/**` route is proxied by Nuxt to `http://192.168.0.107:5522/**` (see `nuxt.config.ts`).
+
 ### Type-Check, Compile and Minify for Production
 
 ```sh
 npm run build
+```
+
+### Type-Check Only
+
+```sh
+npm run type-check
 ```
