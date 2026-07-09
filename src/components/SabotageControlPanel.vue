@@ -5,7 +5,6 @@ const props = defineProps<{
   isPreparing: boolean
   errorMessage: string
   validationMessage: string
-  selectionSummary: string
 }>()
 
 const emit = defineEmits<{
@@ -15,6 +14,8 @@ const emit = defineEmits<{
 
 const filesInput = ref<HTMLInputElement | null>(null)
 const folderInput = ref<HTMLInputElement | null>(null)
+const terminalRef = ref<HTMLElement | null>(null)
+const terminalLines = ref<string[]>(['Ожидание выбора изображений'])
 
 const statusLabel = computed(() => {
   if (props.isPreparing) {
@@ -46,6 +47,63 @@ function handleFileChange(event: Event) {
     emit('filesSelected', files)
   }
 }
+
+function addTerminalLine(line: string) {
+  if (terminalLines.value.at(-1) === line) {
+    return
+  }
+
+  terminalLines.value = [...terminalLines.value, line]
+
+  void nextTick(() => {
+    const terminal = terminalRef.value
+
+    if (terminal) {
+      terminal.scrollTop = terminal.scrollHeight
+    }
+  })
+}
+
+watch(
+  () => props.isPreparing,
+  (isPreparing) => {
+    if (isPreparing) {
+      addTerminalLine('Подготавливаем изображения')
+      return
+    }
+
+    if (props.selectedCount > 0) {
+      addTerminalLine(`Подготовлено изображений: ${props.selectedCount}`)
+    }
+  },
+)
+
+watch(
+  () => props.selectedCount,
+  (selectedCount, previousCount) => {
+    if (selectedCount === 0 && previousCount > 0) {
+      addTerminalLine('Выбор изображений очищен')
+    }
+  },
+)
+
+watch(
+  () => props.validationMessage,
+  (message) => {
+    if (message) {
+      addTerminalLine(`Предупреждение: ${message}`)
+    }
+  },
+)
+
+watch(
+  () => props.errorMessage,
+  (message) => {
+    if (message) {
+      addTerminalLine(`Ошибка: ${message}`)
+    }
+  },
+)
 </script>
 
 <template>
@@ -63,14 +121,20 @@ function handleFileChange(event: Event) {
       </span>
     </div>
 
-    <div
-      class="control-panel__dropzone"
-      :class="{ 'control-panel__dropzone--ready': selectedCount > 0 }"
-    >
-      <span class="control-panel__dropzone-label">
-        <span>{{ selectionSummary }}</span>
-        <span v-if="isPreparing" class="control-panel__loader" aria-label="Загрузка"></span>
-      </span>
+    <div ref="terminalRef" class="control-panel__terminal" aria-live="polite">
+      <div
+        v-for="(line, index) in terminalLines"
+        :key="`${index}-${line}`"
+        class="control-panel__terminal-line"
+      >
+        <span class="control-panel__terminal-prompt">>_</span>
+        <span>{{ line }}</span>
+        <span
+          v-if="isPreparing && index === terminalLines.length - 1"
+          class="control-panel__loader"
+          aria-label="Загрузка"
+        ></span>
+      </div>
     </div>
 
     <p v-if="validationMessage" class="control-panel__message control-panel__message--warning">

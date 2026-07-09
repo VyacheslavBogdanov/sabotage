@@ -96,24 +96,12 @@ export function useSabotageFrames() {
   const selectedCount = computed(() => frames.value.length)
   const hasFrames = computed(() => selectedCount.value > 0)
   const hasEnoughFrames = computed(() => selectedCount.value >= minFrameCount)
-  const readyCount = computed(() => frames.value.filter((frame) => frame.base64).length)
   const validationMessage = computed(() => {
     if (!hasFrames.value || hasEnoughFrames.value) {
       return ''
     }
 
     return 'Минимальное количество изображений для обнаружения саботажа – 7 изображений'
-  })
-  const selectionSummary = computed(() => {
-    if (isPreparing.value) {
-      return 'Подготавливаем изображения'
-    }
-
-    if (!hasFrames.value) {
-      return 'Изображения не выбраны'
-    }
-
-    return `Выбрано ${selectedCount.value}, подготовлено ${readyCount.value} файлов.`
   })
 
   function revokePreviewUrls() {
@@ -170,7 +158,6 @@ export function useSabotageFrames() {
     hasEnoughFrames,
     minFrameCount,
     validationMessage,
-    selectionSummary,
     selectFiles,
     clearFrames,
   }

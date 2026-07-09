@@ -6,7 +6,6 @@ const {
   isPreparing,
   errorMessage,
   validationMessage,
-  selectionSummary,
   selectFiles,
   clearFrames,
 } = useSabotageFrames()
@@ -24,7 +23,6 @@ const {
           :is-preparing="isPreparing"
           :error-message="errorMessage"
           :validation-message="validationMessage"
-          :selection-summary="selectionSummary"
           @files-selected="selectFiles"
           @clear="clearFrames"
         />

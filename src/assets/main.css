@@ -247,38 +247,41 @@
   color: var(--color-info);
 }
 
-.control-panel__dropzone {
+.control-panel__terminal {
   display: grid;
-  min-height: 150px;
-  place-items: center;
+  height: 150px;
+  align-content: start;
+  gap: 8px;
+  overflow-y: auto;
   margin-top: 18px;
-  padding: 24px;
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-card);
-  background: var(--color-surface-muted);
-  text-align: center;
+  padding: 18px;
+  border: 1px solid #26323f;
+  background: #101820;
+  color: #f8fafc;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 20px;
+  scrollbar-gutter: stable;
 }
 
-.control-panel__dropzone--ready {
-  border-style: solid;
-}
-
-.control-panel__dropzone-label {
-  display: inline-flex;
+.control-panel__terminal-line {
+  display: flex;
+  min-width: 0;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: var(--color-heading);
-  font-size: 18px;
-  font-weight: 700;
+  gap: 8px;
+  line-height: 1.45;
+}
+
+.control-panel__terminal-prompt {
+  color: #7dd3fc;
+  font-weight: 800;
 }
 
 .control-panel__loader {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   flex: 0 0 auto;
-  border: 2px solid var(--color-border-strong);
-  border-top-color: var(--color-info);
+  border: 2px solid rgba(248, 250, 252, 0.28);
+  border-top-color: #7dd3fc;
   border-radius: 50%;
   animation: control-panel-loader-spin 0.8s linear infinite;
 }
