@@ -111,6 +111,50 @@
   font-size: 13px;
 }
 
+.sabotage-header__health {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.sabotage-header__health-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+
+.sabotage-header__health-content {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.sabotage-header__health-label {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sabotage-header__health-endpoint {
+  overflow: hidden;
+  color: var(--color-heading);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sabotage-header__health-state {
+  grid-column: 2;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
 .control-panel,
 .progress-panel,
 .frame-feed,

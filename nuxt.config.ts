@@ -1,4 +1,12 @@
 export default defineNuxtConfig({
+  app: {
+    head: {
+      title: 'ПМВ Саботаж',
+      htmlAttrs: {
+        lang: 'ru',
+      },
+    },
+  },
   compatibilityDate: '2026-07-09',
   srcDir: 'src/',
   devtools: { enabled: true },

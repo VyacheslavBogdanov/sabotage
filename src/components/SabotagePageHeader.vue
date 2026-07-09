@@ -12,6 +12,15 @@
       <span class="sabotage-header__status-label">Статус</span>
       <strong class="sabotage-header__status-value">Ожидание запуска</strong>
       <span class="sabotage-header__endpoint">/api/predict</span>
+
+      <div class="sabotage-header__health" aria-label="Индикатор запроса проверки доступности">
+        <span class="sabotage-header__health-dot" aria-hidden="true"></span>
+        <span class="sabotage-header__health-content">
+          <span class="sabotage-header__health-label">Health-check</span>
+          <code class="sabotage-header__health-endpoint">GET /api/health</code>
+        </span>
+        <span class="sabotage-header__health-state">Не проверялся</span>
+      </div>
     </div>
   </header>
 </template>
