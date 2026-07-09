@@ -42,3 +42,6 @@ __screenshots__/
 
 # Docs
 docs/
+
+# Local agent instructions
+AGENTS.md
