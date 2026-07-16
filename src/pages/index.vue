@@ -15,6 +15,7 @@ const {
 
 const {
   status: testStatus,
+  sabotageDetected,
   processedCount,
   errorMessage: testErrorMessage,
   startTest,
@@ -30,7 +31,7 @@ const displayedErrorMessage = computed(() => errorMessage.value || testErrorMess
 
 <template>
   <main class="sabotage-page">
-    <SabotagePageHeader />
+    <SabotagePageHeader :test-status="testStatus" :sabotage-detected="sabotageDetected" />
 
     <section class="sabotage-page__workspace" aria-label="Панель проверки">
       <div class="sabotage-page__main">

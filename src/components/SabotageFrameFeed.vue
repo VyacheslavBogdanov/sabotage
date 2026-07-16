@@ -6,11 +6,11 @@ defineProps<{
 }>()
 
 const statusLabels: Record<SabotageFrame['status'], string> = {
-  pending: 'Готов',
-  sending: 'Отправка',
-  normal: 'Норма',
-  sabotage: 'Саботаж',
-  error: 'Ошибка',
+  pending: 'ГОТОВ',
+  sending: 'ОТПРАВКА',
+  normal: 'НОРМА',
+  sabotage: 'САБОТАЖ!',
+  error: 'ОШИБКА',
 }
 
 function formatFileSize(size: number): string {
@@ -31,7 +31,7 @@ function formatFileSize(size: number): string {
     <div class="frame-feed__header">
       <div>
         <p class="frame-feed__eyebrow">Лента изображений</p>
-        <h2 id="frame-feed-title" class="frame-feed__title">Выбранные кадры</h2>
+        <h2 id="frame-feed-title" class="frame-feed__title">Кадры проверки</h2>
       </div>
       <span class="frame-feed__counter">{{ frames.length }} кадров</span>
     </div>
@@ -44,15 +44,24 @@ function formatFileSize(size: number): string {
       </div>
     </div>
 
-    <ul v-else class="frame-feed__list" aria-label="Выбранные изображения">
-      <li v-for="(frame, index) in frames" :key="frame.id" class="frame-feed__item">
+    <ul v-else class="frame-feed__list" aria-label="Кадры проверки">
+      <li
+        v-for="(frame, index) in frames"
+        :key="frame.id"
+        class="frame-feed__item"
+        :class="{ 'frame-feed__item--sabotage': frame.status === 'sabotage' }"
+      >
         <img class="frame-feed__preview" :src="frame.previewUrl" :alt="frame.name" />
         <div class="frame-feed__item-body">
           <span class="frame-feed__item-index">#{{ index + 1 }}</span>
           <strong class="frame-feed__item-name" :title="frame.relativePath">{{ frame.name }}</strong>
           <span class="frame-feed__item-meta">{{ formatFileSize(frame.size) }}</span>
         </div>
-        <span class="frame-feed__status" :class="`frame-feed__status--${frame.status}`">
+        <span
+          class="frame-feed__status"
+          :class="`frame-feed__status--${frame.status}`"
+          aria-live="polite"
+        >
           {{ statusLabels[frame.status] }}
         </span>
       </li>

@@ -1,4 +1,32 @@
 <script setup lang="ts">
+import type { SabotageTestStatus } from '~/utils/sabotageSchemas'
+
+interface StatusPresentation {
+  label: string
+  tone: 'idle' | 'ready' | 'running' | 'normal' | 'failed' | 'sabotage'
+}
+
+const props = defineProps<{
+  testStatus: SabotageTestStatus
+  sabotageDetected: boolean
+}>()
+
+const statusPresentations: Record<SabotageTestStatus, StatusPresentation> = {
+  idle: { label: 'Ожидание запуска', tone: 'idle' },
+  ready: { label: 'Готово к запуску', tone: 'ready' },
+  running: { label: 'Проверка выполняется', tone: 'running' },
+  completed: { label: 'Саботаж не обнаружен', tone: 'normal' },
+  failed: { label: 'Проверка завершена с ошибками', tone: 'failed' },
+}
+
+const statusPresentation = computed<StatusPresentation>(() => {
+  if (props.sabotageDetected) {
+    return { label: 'САБОТАЖ', tone: 'sabotage' }
+  }
+
+  return statusPresentations[props.testStatus]
+})
+
 const {
   status: healthStatus,
   stateLabel: healthStateLabel,
@@ -28,9 +56,19 @@ const {
     </div>
 
     <div class="sabotage-header__status" aria-label="Общий статус проверки">
-      <div class="sabotage-header__status-main">
+      <div
+        class="sabotage-header__status-main"
+        :class="`sabotage-header__status-main--${statusPresentation.tone}`"
+      >
         <span class="sabotage-header__status-label">Статус</span>
-        <strong class="sabotage-header__status-value">Ожидание запуска</strong>
+        <strong
+          class="sabotage-header__status-value"
+          :class="`sabotage-header__status-value--${statusPresentation.tone}`"
+          role="status"
+          aria-live="polite"
+        >
+          {{ statusPresentation.label }}
+        </strong>
         <span class="sabotage-header__endpoint">/api/predict</span>
       </div>
 

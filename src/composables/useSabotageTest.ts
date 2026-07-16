@@ -59,6 +59,9 @@ export function useSabotageTest(options: SabotageTestOptions) {
   const canStart = computed(
     () => !isRunning.value && options.getFrames().length >= options.minFrameCount,
   )
+  const sabotageDetected = computed(() =>
+    options.getFrames().some((frame) => frame.status === 'sabotage'),
+  )
 
   function syncWithFrames() {
     if (isRunning.value) {
@@ -164,6 +167,7 @@ export function useSabotageTest(options: SabotageTestOptions) {
     status: readonly(status),
     isRunning,
     canStart,
+    sabotageDetected,
     processedCount: readonly(processedCount),
     totalCount: readonly(totalCount),
     errorMessage: readonly(errorMessage),
