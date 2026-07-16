@@ -40,8 +40,5 @@ __screenshots__/
 # Build timestamps
 *.timestamp-*-*.mjs
 
-# Docs
-docs/
-
 # Local agent instructions
 AGENTS.md
