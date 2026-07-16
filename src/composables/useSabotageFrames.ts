@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, readonly, ref } from 'vue'
 import type { SabotageFrame, SabotageFrameStatus } from '~/utils/sabotageSchemas'
 
 const minFrameCount = 7
-const preparationDelayMs = 2000
+const preparationDelayMs = 900
 const imageExtensionPattern = /\.(avif|bmp|gif|jpe?g|png|webp)$/i
 
 function getRelativePath(file: File): string {

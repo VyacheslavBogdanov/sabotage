@@ -142,7 +142,7 @@ watch(
   <section class="control-panel" aria-labelledby="control-panel-title">
     <div class="control-panel__header">
       <div>
-        <p class="control-panel__eyebrow">Данные теста</p>
+        <p class="control-panel__eyebrow">Действия</p>
         <h2 id="control-panel-title" class="control-panel__title">Выбор изображений</h2>
       </div>
       <span
@@ -157,12 +157,7 @@ watch(
       </span>
     </div>
 
-    <div
-      ref="terminalRef"
-      class="control-panel__terminal"
-      :aria-busy="isBusy"
-      aria-live="polite"
-    >
+    <div ref="terminalRef" class="control-panel__terminal" :aria-busy="isBusy" aria-live="polite">
       <div
         v-for="(line, index) in terminalLines"
         :key="`${index}-${line}`"

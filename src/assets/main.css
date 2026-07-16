@@ -12,7 +12,7 @@
 
 .sabotage-page__workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) 540px;
   gap: 20px;
   align-items: start;
 }
