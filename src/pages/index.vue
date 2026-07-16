@@ -6,9 +6,26 @@ const {
   isPreparing,
   errorMessage,
   validationMessage,
+  minFrameCount,
   selectFiles,
   clearFrames,
+  setFrameState,
+  resetFrameStates,
 } = useSabotageFrames()
+
+const {
+  status: testStatus,
+  processedCount,
+  errorMessage: testErrorMessage,
+  startTest,
+} = useSabotageTest({
+  getFrames: () => frames.value,
+  minFrameCount,
+  setFrameState,
+  resetFrameStates,
+})
+
+const displayedErrorMessage = computed(() => errorMessage.value || testErrorMessage.value)
 </script>
 
 <template>
@@ -21,10 +38,13 @@ const {
           :selected-count="selectedCount"
           :has-enough-frames="hasEnoughFrames"
           :is-preparing="isPreparing"
-          :error-message="errorMessage"
+          :test-status="testStatus"
+          :processed-count="processedCount"
+          :error-message="displayedErrorMessage"
           :validation-message="validationMessage"
           @files-selected="selectFiles"
           @clear="clearFrames"
+          @start="startTest"
         />
         <SabotageFrameFeed :frames="frames" />
       </div>

@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, readonly, ref } from 'vue'
-import type { SabotageFrame } from '~/utils/sabotageSchemas'
+import type { SabotageFrame, SabotageFrameStatus } from '~/utils/sabotageSchemas'
 
 const minFrameCount = 7
 const preparationDelayMs = 2000
@@ -116,6 +116,29 @@ export function useSabotageFrames() {
     errorMessage.value = ''
   }
 
+  function setFrameState(frameId: string, status: SabotageFrameStatus, requestId?: string) {
+    const frame = frames.value.find((candidate) => candidate.id === frameId)
+
+    if (!frame) {
+      return
+    }
+
+    frame.status = status
+
+    if (requestId) {
+      frame.requestId = requestId
+    } else if (status === 'pending') {
+      delete frame.requestId
+    }
+  }
+
+  function resetFrameStates() {
+    for (const frame of frames.value) {
+      frame.status = 'pending'
+      delete frame.requestId
+    }
+  }
+
   async function selectFiles(files: File[]) {
     const imageFiles = sortFilesByPath(files.filter(isImageFile))
 
@@ -160,5 +183,7 @@ export function useSabotageFrames() {
     validationMessage,
     selectFiles,
     clearFrames,
+    setFrameState,
+    resetFrameStates,
   }
 }

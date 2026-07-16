@@ -242,9 +242,15 @@
   white-space: nowrap;
 }
 
-.control-panel__badge--ready {
+.control-panel__badge--ready,
+.control-panel__badge--running {
   background: var(--color-info-soft);
   color: var(--color-info);
+}
+
+.control-panel__badge--failed {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 
 .control-panel__terminal {
@@ -505,7 +511,8 @@
   font-weight: 800;
 }
 
-.frame-feed__status--pending {
+.frame-feed__status--pending,
+.frame-feed__status--sending {
   background: var(--color-info-soft);
   color: var(--color-info);
 }
