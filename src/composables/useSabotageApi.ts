@@ -14,6 +14,19 @@ interface ApiRequestOptions {
   signal?: AbortSignal
 }
 
+export class SabotageApiError extends Error {
+  constructor(
+    readonly endpoint: string,
+    readonly status: number,
+    readonly statusText: string,
+    readonly responseBody: unknown,
+    message?: string,
+  ) {
+    super(message ?? `Ошибка ${endpoint}: ${status} ${statusText}`)
+    this.name = 'SabotageApiError'
+  }
+}
+
 async function readResponseBody(response: Response): Promise<unknown> {
   const text = await response.text()
 
@@ -34,12 +47,18 @@ async function readResponseBody(response: Response): Promise<unknown> {
   }
 }
 
-function parseBody<T>(endpoint: string, schema: ZodType<T>, body: unknown): T {
+function parseBody<T>(endpoint: string, schema: ZodType<T>, body: unknown, response: Response): T {
   const parsed = schema.safeParse(body)
 
   if (!parsed.success) {
     const reason = parsed.error.issues.map((issue) => issue.message).join('; ')
-    throw new Error(`Некорректный ответ ${endpoint}: ${reason}`)
+    throw new SabotageApiError(
+      endpoint,
+      response.status,
+      response.statusText,
+      body,
+      `Некорректный ответ ${endpoint}: ${reason}`,
+    )
   }
 
   return parsed.data
@@ -50,10 +69,10 @@ async function request<T>(endpoint: string, schema: ZodType<T>, init?: RequestIn
   const body = await readResponseBody(response)
 
   if (!response.ok) {
-    throw new Error(`Ошибка ${endpoint}: ${response.status} ${response.statusText}`)
+    throw new SabotageApiError(endpoint, response.status, response.statusText, body)
   }
 
-  return parseBody(endpoint, schema, body)
+  return parseBody(endpoint, schema, body, response)
 }
 
 export function useSabotageApi() {

@@ -1,4 +1,6 @@
 import { computed, onBeforeUnmount, readonly, ref, watch } from 'vue'
+import { SabotageApiError, useSabotageApi } from '~/composables/useSabotageApi'
+import { useSabotageCommunicationLog } from '~/composables/useSabotageCommunicationLog'
 import type {
   SabotageFrame,
   SabotageFrameStatus,
@@ -47,11 +49,30 @@ function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Неизвестная ошибка сервиса'
 }
 
+function createErrorLogPayload(error: unknown, requestId: string, frame: SabotageFrame) {
+  const payload: Record<string, unknown> = {
+    requestId,
+    frame: frame.relativePath,
+    message: getErrorMessage(error),
+  }
+
+  if (error instanceof SabotageApiError) {
+    payload.status = error.status
+    payload.statusText = error.statusText
+    payload.response = error.responseBody
+  }
+
+  return payload
+}
+
 export function useSabotageTest(options: SabotageTestOptions) {
   const api = useSabotageApi()
+  const communicationLog = useSabotageCommunicationLog()
   const status = ref<SabotageTestStatus>('idle')
   const processedCount = ref(0)
   const totalCount = ref(0)
+  const sentCount = ref(0)
+  const responseCount = ref(0)
   const errorMessage = ref('')
   let activeController: AbortController | null = null
 
@@ -62,6 +83,24 @@ export function useSabotageTest(options: SabotageTestOptions) {
   const sabotageDetected = computed(() =>
     options.getFrames().some((frame) => frame.status === 'sabotage'),
   )
+  const sabotageCount = computed(
+    () => options.getFrames().filter((frame) => frame.status === 'sabotage').length,
+  )
+  const progressPercent = computed(() => {
+    if (totalCount.value === 0) {
+      return 0
+    }
+
+    return Math.min(100, Math.floor((processedCount.value / totalCount.value) * 100))
+  })
+
+  function resetExecutionState() {
+    processedCount.value = 0
+    sentCount.value = 0
+    responseCount.value = 0
+    errorMessage.value = ''
+    communicationLog.clearEntries()
+  }
 
   function syncWithFrames() {
     if (isRunning.value) {
@@ -69,9 +108,8 @@ export function useSabotageTest(options: SabotageTestOptions) {
     }
 
     options.resetFrameStates()
-    processedCount.value = 0
+    resetExecutionState()
     totalCount.value = options.getFrames().length
-    errorMessage.value = ''
     status.value = canStart.value ? 'ready' : 'idle'
   }
 
@@ -100,9 +138,8 @@ export function useSabotageTest(options: SabotageTestOptions) {
 
     activeController = controller
     options.resetFrameStates()
-    processedCount.value = 0
+    resetExecutionState()
     totalCount.value = frames.length
-    errorMessage.value = ''
     status.value = 'running'
 
     try {
@@ -114,33 +151,53 @@ export function useSabotageTest(options: SabotageTestOptions) {
         }
 
         const requestId = createUuid()
+        const request = {
+          requestId,
+          sourceId,
+          image: frame.base64,
+          threshold: {},
+        }
+
         previousStartedAt = Date.now()
         options.setFrameState(frame.id, 'sending', requestId)
+        sentCount.value += 1
+        communicationLog.addEntry('request', requestId, request)
+
+        let frameProcessed = false
 
         try {
-          const response = await api.predict(
-            {
-              requestId,
-              sourceId,
-              image: frame.base64,
-            },
-            { signal: controller.signal },
-          )
+          const response = await api.predict(request, { signal: controller.signal })
+
+          responseCount.value += 1
+          communicationLog.addEntry('response', requestId, response)
 
           if (response.requestId !== requestId) {
             throw new Error(`Ответ сервиса не соответствует запросу ${requestId}`)
           }
 
           options.setFrameState(frame.id, response.result === 1 ? 'sabotage' : 'normal', requestId)
+          frameProcessed = true
         } catch (error) {
           if (controller.signal.aborted) {
             return
           }
 
+          if (error instanceof SabotageApiError) {
+            responseCount.value += 1
+          }
+
           options.setFrameState(frame.id, 'error', requestId)
+          communicationLog.addEntry(
+            'error',
+            requestId,
+            createErrorLogPayload(error, requestId, frame),
+          )
           failedFrames.push(`${frame.name}: ${getErrorMessage(error)}`)
+          frameProcessed = true
         } finally {
-          processedCount.value += 1
+          if (frameProcessed) {
+            processedCount.value += 1
+          }
         }
       }
 
@@ -151,6 +208,16 @@ export function useSabotageTest(options: SabotageTestOptions) {
         status.value = 'completed'
       }
     } finally {
+      if (controller.signal.aborted) {
+        const sendingFrame = options.getFrames().find((frame) => frame.status === 'sending')
+
+        if (sendingFrame) {
+          options.setFrameState(sendingFrame.id, 'pending')
+        }
+
+        status.value = options.getFrames().length >= options.minFrameCount ? 'ready' : 'idle'
+      }
+
       if (activeController === controller) {
         activeController = null
       }
@@ -168,8 +235,13 @@ export function useSabotageTest(options: SabotageTestOptions) {
     isRunning,
     canStart,
     sabotageDetected,
+    sabotageCount,
+    progressPercent,
     processedCount: readonly(processedCount),
     totalCount: readonly(totalCount),
+    sentCount: readonly(sentCount),
+    responseCount: readonly(responseCount),
+    communicationLogEntries: communicationLog.entries,
     errorMessage: readonly(errorMessage),
     startTest,
   }

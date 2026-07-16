@@ -16,7 +16,13 @@ const {
 const {
   status: testStatus,
   sabotageDetected,
+  sabotageCount,
+  progressPercent,
   processedCount,
+  totalCount,
+  sentCount,
+  responseCount,
+  communicationLogEntries,
   errorMessage: testErrorMessage,
   startTest,
 } = useSabotageTest({
@@ -51,8 +57,15 @@ const displayedErrorMessage = computed(() => errorMessage.value || testErrorMess
       </div>
 
       <aside class="sabotage-page__aside" aria-label="Состояние проверки">
-        <SabotageProgressPanel />
-        <SabotageCommunicationLog />
+        <SabotageProgressPanel
+          :progress-percent="progressPercent"
+          :processed-count="processedCount"
+          :total-count="totalCount"
+          :sent-count="sentCount"
+          :response-count="responseCount"
+          :sabotage-count="sabotageCount"
+        />
+        <SabotageCommunicationLog :entries="communicationLogEntries" />
       </aside>
     </section>
   </main>

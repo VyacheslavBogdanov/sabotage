@@ -392,22 +392,37 @@
 }
 
 .progress-panel__meter {
+  --progress-angle: 0deg;
+
   display: grid;
   width: 150px;
   height: 150px;
   place-items: center;
   margin: 0 auto 20px;
-  border: 14px solid var(--color-border);
+  border: 14px solid transparent;
   border-radius: 50%;
   background:
     linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-    conic-gradient(var(--color-accent) 0deg, var(--color-border) 0deg) border-box;
+    conic-gradient(
+        var(--color-info) 0deg,
+        var(--color-info) var(--progress-angle),
+        var(--color-border) var(--progress-angle),
+        var(--color-border) 360deg
+      )
+      border-box;
 }
 
 .progress-panel__meter-value {
   color: var(--color-heading);
   font-size: 28px;
   font-weight: 800;
+}
+
+.progress-panel__caption {
+  margin: -10px 0 18px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-align: center;
 }
 
 .progress-panel__stats {
@@ -581,6 +596,112 @@
   border-radius: var(--radius-card);
   background: #101820;
   color: #e8eef5;
+}
+
+.communication-log__list {
+  display: grid;
+  max-height: 560px;
+  gap: 10px;
+  overflow-y: auto;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  scrollbar-gutter: stable;
+}
+
+.communication-log__entry {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+}
+
+.communication-log__entry--error {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.communication-log__entry-header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+}
+
+.communication-log__direction {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border-radius: var(--radius-control);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.communication-log__direction--request {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.communication-log__direction--response {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.communication-log__direction--error {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.communication-log__entry-endpoint {
+  overflow: hidden;
+  color: var(--color-heading);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.communication-log__time {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.communication-log__payload-toggle {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-info);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.communication-log__payload-toggle:hover {
+  background: var(--color-info-soft);
+}
+
+.communication-log__payload-toggle:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: -2px;
+}
+
+.communication-log__payload {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  background: #101820;
+  color: #e8eef5;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre;
 }
 
 .communication-log__empty-title {
